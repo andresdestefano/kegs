@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM Hammurabier</title>
+<!-- Puente del CRM (2026-11-28): da el ícono de pantalla de inicio que Apps Script no permite y abre la app de siempre. -->
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/crm-32.png">
+<link rel="apple-touch-icon" href="../icons/crm-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="CRM">
+<script>
+  var CRM = 'https://script.google.com/macros/s/AKfycbzyqO2_BxCMGPOMcUO_dli1WHUICl8t7fCzIbhW6DB0wGD6IWzVPcXD-V7BPeAJ082syQ/exec';
+  // Abierto desde el ícono (la dirección guardada lleva ?abrir=1): ir directo al CRM.
+  if (/[?&]abrir=1/.test(location.search)) { location.replace(CRM); }
+  // Abierto a mano: dejar ?abrir=1 en la dirección, para que el ícono que se agregue desde aquí abra el CRM directo.
+  else if (history.replaceState) { history.replaceState(null, '', location.pathname + '?abrir=1'); }
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f7f4ee; color: #193C34; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 20px; text-align: center; }
+  img { width: 120px; height: 120px; border-radius: 27px; box-shadow: 0 4px 16px rgba(0,0,0,.18); }
+  h1 { font-size: 22px; margin: 18px 0 6px; }
+  p { font-size: 15px; color: #555; max-width: 340px; line-height: 1.45; }
+  a.btn { display: inline-block; margin: 22px 0 18px; padding: 14px 28px; border-radius: 12px; background: #193C34; color: #fff; font-weight: 700; font-size: 17px; text-decoration: none; }
+</style>
+</head>
+<body>
+  <img src="../icons/crm-512.png" alt="">
+  <h1>CRM Hammurabier</h1>
+  <a class="btn" id="abrir" href="#">Abrir el CRM</a>
+  <p>Para tenerlo en la pantalla de inicio: en Safari, tocar Compartir y luego «Agregar a inicio».</p>
+  <script>document.getElementById('abrir').href = CRM;</script>
+</body>
+</html>

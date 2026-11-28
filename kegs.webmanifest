@@ -1,0 +1,23 @@
+{
+  "name": "Kegs Hammurabier",
+  "short_name": "Kegs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#193C34",
+  "theme_color": "#193C34",
+  "icons": [
+    {
+      "src": "icons/kegs-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/kegs-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
