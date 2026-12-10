@@ -561,13 +561,15 @@ function aplicarTanda() {
   // un barril rechazado que ya esta en el estado al que lleva la accion cuenta como guardado
   var reintento = false;
   var DESTINO = { LLENAR: 'LLENO', ENTREGAR: 'ENTREGADO', RECOGER: 'SUCIO', EVENTO: 'EVENTO' };
+  // numero de envio por grupo (el mismo en cada reintento): el servidor no repite un grupo que ya guardo
+  var ENVIO = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   function mandar() {
     if (!MODO) return;
     if (idx >= d.items.length) { barra(null); cargarEstados(); mostrarResultados(resultados); return; }
     var trozo = d.items.slice(idx, idx + GRUPO);
     msg('info', '⏳ Guardando ' + Math.min(idx + trozo.length, d.items.length) + ' de ' + d.items.length + '… espera un momento.');
     barra(idx ? idx / d.items.length : -1);
-    var dd = { accion: d.accion, items: trozo };
+    var dd = { accion: d.accion, items: trozo, envio: ENVIO + '-' + idx };
     if (d.producto)   dd.producto   = d.producto;
     if (d.lote)       dd.lote       = d.lote;
     if (d.cliente)    dd.cliente    = d.cliente;
@@ -597,6 +599,7 @@ function aplicarTanda() {
 
 function mostrarResultados(resultados) {
   var a = MODO.accion;
+  var txt = MODO.extra && MODO.extra._txt ? MODO.extra._txt : '';
   var okN = resultados.filter(function(g) { return g.ok; }).length;
   var malN = resultados.length - okN;
   MODO = null;
@@ -620,6 +623,7 @@ function mostrarResultados(resultados) {
   document.getElementById('vModos').style.display = 'none';
   document.getElementById('card').innerHTML =
     '<div class="carta"><h2 style="font-size:18px">' + MODOS[a].ic + ' ' + esc(MODOS[a].nombre) + (okN ? ' — cambios guardados' : ' — NADA guardado') + '</h2>' +
+    (txt ? '<div class="datos">' + MODOS[a].ic + ' <b>' + esc(txt) + '</b></div>' : '') +
     '<div class="datos"><b>' + okN + '</b> guardado(s)' + (malN ? ' · <b>' + malN + '</b> rechazado(s)' : '') + '</div>' + avisoMal +
     '<table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:14px">' + filas + '</table>' +
     '<div class="fila"><button class="btn" style="flex:1" onclick="cerrarResumen()">OK</button></div></div>';
