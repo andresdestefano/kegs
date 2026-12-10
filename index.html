@@ -557,6 +557,10 @@ function aplicarTanda() {
   // se aplica en grupos: progreso visible y sin llamadas eternas
   var GRUPO = 8;
   var resultados = [], idx = 0;
+  // si se perdio la respuesta y se reintenta, el servidor pudo haber guardado el grupo en el primer intento:
+  // un barril rechazado que ya esta en el estado al que lleva la accion cuenta como guardado
+  var reintento = false;
+  var DESTINO = { LLENAR: 'LLENO', ENTREGAR: 'ENTREGADO', RECOGER: 'SUCIO', EVENTO: 'EVENTO' };
   function mandar() {
     if (!MODO) return;
     if (idx >= d.items.length) { barra(null); cargarEstados(); mostrarResultados(resultados); return; }
@@ -576,11 +580,14 @@ function aplicarTanda() {
         lista.forEach(function(x) { if (x.codigo === g.codigo && !it) it = x; });
         var antes = it ? it.estado : '';
         if (g.r.ok) resultados.push({ codigo: g.codigo, ok: true, antes: antes, despues: g.r.keg.estado });
+        else if (reintento && g.r.estado && g.r.estado === DESTINO[d.accion]) resultados.push({ codigo: g.codigo, ok: true, antes: antes, despues: g.r.estado });
         else resultados.push({ codigo: g.codigo, ok: false, antes: antes, estado: g.r.estado || '', texto: g.r.error });
       });
       idx += trozo.length;
+      reintento = false;
       mandar();
     }).catch(function(e) {
+      reintento = true;
       msg('error', '⚠️ Sin conexión, reintentando…');
       setTimeout(mandar, 2500);
     });
