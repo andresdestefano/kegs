@@ -441,7 +441,7 @@ function pintarItems() {
   var html = MODO.items.map(function(it) {
     var warn = '';
     if (it.estado && !it.error) {
-      if (MODO.accion === 'ENTREGAR' && it.estado !== 'LLENO') warn = '⚠️ SIN CERVEZA — ';
+      if (MODO.accion === 'ENTREGAR' && it.estado !== 'LLENO') warn = it.estado === 'ENTREGADO' ? '⚠️ YA ENTREGADO — ' : it.estado === 'EVENTO' ? '⚠️ EN EVENTO — ' : '⚠️ SIN CERVEZA — ';
       if (MODO.accion === 'RECOGER' && it.estado === 'LLENO') warn = '⚠️ FIGURA LLENO — ';
       if (MODO.accion === 'LLENAR' && it.estado === 'LLENO') warn = '⚠️ FIGURA LLENO — ';
     }
@@ -507,6 +507,13 @@ function aplicarTanda() {
   }
   // barriles sin cerveza al ENTREGAR: gran advertencia y doble confirmacion
   if (MODO.accion === 'ENTREGAR') {
+    // ya entregados o en evento: el servidor no los vuelve a entregar; se avisa antes y no se guarda nada
+    var yaFuera = MODO.items.filter(function(it) { return bloqueada_('ENTREGAR', it.estado); }).map(function(it) { return it.codigo; });
+    if (yaFuera.length) {
+      msg('error', '⛔ No se guardó nada. Estos barriles ya figuran entregados o en evento y no se pueden volver a entregar: ' + yaFuera.join(', ') + '. Quítalos con ✕ y vuelve a tocar ' + verboBoton() + '.');
+      pintarItems();
+      return;
+    }
     var sinCerveza = MODO.items.filter(function(it) { return it.estado && it.estado !== 'LLENO'; }).map(function(it) { return it.codigo; });
     if (sinCerveza.length) {
       if (!confirm('⚠️⚠️ ATENCIÓN ⚠️⚠️\n\nVas a ENTREGAR ' + sinCerveza.length + ' barril(es) SIN CERVEZA (no están llenos):\n\n' + sinCerveza.join(', ') + '\n\n¿Continuar?')) {
